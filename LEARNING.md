@@ -133,3 +133,190 @@ because only a logged-in owner can see the private count. Organisation repos
 (TEDH-TECH) aren't included — they belong to the org, not my account.
 Visitors clicking through will only see the public 15; that's the tradeoff.
 **Why I'd say:** "The card counts everything I've built, not only what's public."
+
+---
+
+## AI engineer redesign, minimal version (2026-12-04)
+
+**What we changed**
+- The right side now holds four things only: a small gold "AI ENGINEER · COFOUNDER, TEDH" line,
+  the name in very large type on two lines, one grey sentence, two buttons.
+- Removed: toolchain icons, GitHub stats, the "right now" bars, the centre
+  divider line, the terminal prompt lines. A first attempt with a red theme, a
+  project list and language bars was rejected; none of it shipped.
+- The TEDH intro video stays in the left panel, moved down so its centre lines
+  up with the name.
+- Font: monospace → the system font stack (San Francisco on Apple devices).
+- Buttons: outlined boxes → pills. Email is filled gold (the main action),
+  LinkedIn is dark grey (the secondary one).
+- Card is shorter: 624 → 576 tall, and the cut line `CUT` moved 538 → 490.
+  `banner/build_banner.sh` was updated to the same 490.
+
+**Tools / concepts involved (one line each)**
+- Visual hierarchy: telling the reader what matters most using size and weight,
+  not boxes and lines.
+- Tracking (letter spacing): large text gets tighter spacing, small capitals get
+  wider spacing, so both look evenly set.
+- linearGradient with userSpaceOnUse: the white to grey fade on the name, with
+  its start and end given in card pixels.
+- System font stack: a list of fonts already on the viewer's device, because
+  GitHub blocks downloaded fonts inside README images.
+
+**The gotcha worth remembering**
+`CUT` in `ascii_profile.py` and the height in `banner/build_banner.sh` are the
+same number written in two files. Change one without the other and the GIF and
+the button strip no longer meet. Button width changes also change the strip
+percentages in README.md (now 51.22 / 13.16 / 35.61).
+
+**The one-sentence why**
+"I removed everything a visitor wouldn't miss, so the name and the role are the
+only things competing for attention."
+
+**To rebuild**
+```
+python3 ascii_profile.py
+sh banner/build_banner.sh ~/Documents/Claude/Projects/CLEAN/out/tedh-intro-dark.mp4
+```
+Then bump both `?v=` tags in README.md and push.
+
+### Follow-up: text reveal and dot grid
+
+**What we added**
+- The role line, name and sentence now arrive in step with the TEDH logo each
+  time the GIF loops: dim at first, then role brightens, name rises into place,
+  sentence follows. They dim again in the last 0.4s so the loop has no jump.
+- A faint dot grid across the whole card.
+- `ascii_profile.py` now also writes four layer files to `banner/layers/`
+  (gitignored: they are build inputs). `build_banner.sh` stacks them.
+
+**Tools / concepts involved (one line each)**
+- Layer: one piece of the picture on a see-through sheet, so it can be moved
+  or faded without touching the rest.
+- Alpha: how see-through a pixel is. Fading text = changing its alpha over time.
+- Easing: motion that changes speed. Here the name slows down as it lands
+  (`(1 - progress)^3`), which is why it looks settled instead of mechanical.
+- SVG pattern: a small tile that repeats to fill a shape; one dot per 16px tile.
+- Blend mode "lighten": keep the brighter of two pixels. Lets the video's black
+  background disappear so the dots show around the logo.
+
+**The gotcha worth remembering**
+The role line starts at 25% opacity, not 0. Some browsers show only a GIF's
+first frame (autoplay off, reduced motion). At 0 those visitors would see no
+role line. (Updated 2026-12-04: the name used to do this too. It is now fully
+visible and still on every frame; see the last entry.)
+
+**The one-sentence why**
+"The text arrives with the logo so the card moves as one piece, and it starts
+dim instead of invisible so the first frame alone still works."
+
+
+### Follow-up: glint, rotating sentences, third button
+
+**What we added**
+- A pale gold band sweeps across the name once per loop (2.0s to 3.3s).
+- The sentence slot rotates through three lines; only one shows at a time.
+- A third button, `tedh.in`, served as a new fourth strip `strip_site.svg`.
+  README strip widths are now 51.22 / 12.96 / 15.10 / 20.71.
+
+**Tools / concepts involved (one line each)**
+- Mask: a rule for which pixels of a layer are visible. The glint is a gold
+  copy of the name with a mask that only lets a narrow moving band through.
+- Bell curve (`exp(-(d/55)^2)`): full strength at the centre, fading smoothly
+  to nothing either side; that is what gives the band soft edges.
+- Time gate (`between(T, a, b)`): 1 inside a time window, 0 outside.
+
+**The gotcha worth remembering**
+A band "parked" off to the side still leaked a faint smudge onto the first
+letter, because a bell curve never quite reaches zero. The time gate fixed it.
+
+**The one-sentence why**
+"The rotating line says what I do without adding a section, and the glint
+gives the name one moment of attention per loop."
+
+### Follow-up: contribution dots
+
+**What we added**
+- Bottom left, under the video: one dot per day for the last year. Grey = no
+  activity, gold = active, bigger and more solid on busier days. Same layout as
+  GitHub's own calendar (a column per week, newest on the right).
+- It lives in `strip_bars.svg`, below the GIF, so the daily Action keeps it
+  current with no banner rebuild.
+
+**Tools / concepts involved (one line each)**
+- Scraping: reading data out of a web page's HTML instead of an API. Used here
+  because the public calendar page needs no login and matches my profile exactly.
+- Regular expression (regex): a pattern for finding text; here it pulls each
+  day's date and level out of the page.
+- Graceful fallback: if the fetch or the parsing fails, the card is drawn
+  without the calendar instead of the job crashing.
+
+**The gotcha worth remembering**
+Scraping breaks silently when the page's HTML changes. The guard
+`if len(DAYS) < 300` treats a suspiciously short result as "format changed" and
+drops the calendar, which is better than drawing a wrong one.
+
+**The one-sentence why**
+"The texture under the logo is my real year of commits, so the card carries
+live data without a single label or number."
+
+### Follow-up: placement review
+
+**What we changed**
+- Card is shorter again: 576 → 478 tall, `CUT` 490 → 376 (same number in
+  `build_banner.sh`). The video had empty black rows above and below the logo;
+  measuring the logo's real extent across all frames let me trim them.
+- Padding is now 40px at the left, bottom and around the bottom row.
+- Gap from the sentence to the buttons: 103px → 63px.
+- Contribution dots and buttons share one centre line.
+
+**Tools / concepts involved (one line each)**
+- Proximity: things placed close together read as belonging together; the
+  buttons were too far from the name to feel like its actions.
+- Bounding box: the smallest rectangle containing all visible content; ffmpeg's
+  `bbox` filter reported it per frame.
+- Consistent padding: the same inset on every edge, so nothing looks pushed
+  against a side.
+
+**The gotcha worth remembering**
+I centred the dots using the logo's bounding box over the whole video, which
+was wrong: the box is widest at one off-centre moment. The rendered picture is
+the thing to measure, not a number derived from it.
+
+**The one-sentence why**
+"I measured the layout instead of eyeballing it, and removed space that was
+only there because the video file had empty margins."
+
+### Follow-up: contribution dots moved above the buttons
+
+**What we changed**
+- The dots moved from under the logo to the right column, between the sentence
+  and the buttons. They span the same width as the three buttons.
+- Card is 532 tall. Two cut lines now: `CUT = 364` (GIF ends) and `CUT2 = 436`
+  (dots end, buttons begin). `build_banner.sh` uses 364.
+- New image `strip_activity.svg`: a full-width strip holding only the dots.
+  README order is now GIF, activity strip, then the four button slices.
+
+**The gotcha worth remembering**
+Each README image carries one link. If the dots shared the button images, a
+click on the dots would open my email. Giving them their own strip avoids that.
+
+**The one-sentence why**
+"The activity is mine, so it sits with my name, and the logo side stays purely
+about the company."
+
+## Name held still + Pico_LRS V2.0 product banner (2026-12-04)
+
+**What we added**
+- The name on the card no longer dims or moves. It is one fixed layer; only the gold glint passes over it.
+- A second GIF under the card, `product-banner.gif`: text on the left, the green Pico_LRS V2.0 board swaying slowly in 3D on the right.
+- `banner/product/index.html` (the page that draws the board) and `banner/build_product.sh` (the script that photographs it into a GIF).
+
+**Tools and concepts**
+- three.js: a JavaScript library that draws 3D in a browser. It loads the board's model file and lights it.
+- GLB: one file holding a 3D model (shape, colours, materials). Ours is borrowed from the TEDH website folder, not stored in this repo.
+- Frame capture: GitHub cannot run 3D, so the script opens the page 72 times, each time frozen at one moment (`?frame=N&of=72`), and takes a photo.
+- Local web server: a small program that hands files to a browser. Needed because a browser refuses to load a 3D model straight from a file path.
+- Loopable motion: the sway uses sine and cosine, which end where they start, so the GIF repeats with no jump.
+
+**The "why" to say out loud**
+"The board got its own banner because every attempt to put it on the name card made the card crowded; and it is a GIF of a real 3D render because a README can show pictures but cannot run 3D."

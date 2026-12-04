@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- The product banner: text on the left, the Pico_LRS V2.0 board in 3D on the
+     right. This page is not shown on GitHub (GitHub can't run 3D). It is the
+     "film set": banner/build_product.sh opens it once per frame, photographs
+     it, and joins the photos into product-banner.gif.
+     Open it normally to watch it live; add ?frame=N&of=M to freeze one moment. -->
+<html><head><meta charset="utf-8"><title>Pico_LRS V2.0 banner</title>
+<style>
+ body{margin:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI','Helvetica Neue',Arial,sans-serif}
+ /* same black, dot grid and proportions as the profile card above it */
+ .product{width:980px;height:300px;position:relative;overflow:hidden;background:#000;
+   background-image:radial-gradient(rgba(255,255,255,.10) .8px,transparent 1.1px);background-size:16px 16px;background-position:8px 8px}
+ .copy{position:absolute;left:56px;top:0;height:100%;display:flex;flex-direction:column;justify-content:center;z-index:2}
+ .kicker{font-size:13px;font-weight:600;letter-spacing:3px;color:#B08D57}
+ .title{font-size:52px;font-weight:600;letter-spacing:-1.4px;line-height:1.1;margin:10px 0 12px;
+   background:linear-gradient(to right,#fff,#9B9B9B);-webkit-background-clip:text;background-clip:text;color:transparent}
+ .sub{font-size:18px;color:#8b949e;line-height:1.4}
+ /* mask: the board's window fades out on its left, toward the text */
+ canvas{position:absolute;right:0;top:0;width:560px;height:300px;
+   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%);mask-image:linear-gradient(to right,transparent 0,#000 30%)}
+</style>
+<!-- importmap: tells the browser where "three" lives when the script imports it -->
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div class="product">
+  <div class="copy">
+    <div class="kicker">BUILT AT TEDH</div>
+    <div class="title">Pico_LRS V2.0</div>
+    <div class="sub">An ExpressLRS receiver for drones,<br>designed in house.</div>
+  </div>
+  <canvas></canvas>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const q = new URLSearchParams(location.search);
+// Frozen mode: p (how far through the loop, 0..1) comes from the address bar,
+// so the build script gets exactly the frame it asked for, every time.
+const FROZEN = q.has("frame") ? Number(q.get("frame")) / Number(q.get("of") || 72) : null;
+const LOOP_MS = 6000;                 // live preview: one sway every 6 seconds
+const W = 560, H = 300;
+
+// The model file is compressed with "meshopt"; the loader needs its decoder.
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("model.glb");
+
+const canvas = document.querySelector("canvas");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(2);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.NeutralToneMapping;       // keeps the green true instead of washing it out
+const scene = new THREE.Scene();
+// A dim all-round "studio" so the metal parts have something to reflect...
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+// ...and two lights for the drama: a warm key from the upper left (the card's
+// gold) and a cool rim from behind that outlines the board's edge.
+const key = new THREE.DirectionalLight(0xffd9a0, 3.2); key.position.set(-3, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc4ff, 2.0); rim.position.set(4, 1, -4); scene.add(rim);
+
+// Centre the board and scale it to a known size, whatever units the file uses.
+const board = gltf.scene;
+const box = new THREE.Box3().setFromObject(board), size = box.getSize(new THREE.Vector3());
+board.position.sub(box.getCenter(new THREE.Vector3()));
+const fit = new THREE.Group(); fit.add(board); fit.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
+const stand = new THREE.Group(); stand.add(fit); stand.rotation.x = Math.PI / 2;   // the file has the board lying flat
+const pose = new THREE.Group(); pose.add(stand);
+pose.position.set(0.55, 0, 0);                          // right of centre, fully inside the banner
+scene.add(pose);
+
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 50);
+camera.position.set(0, 0, 7.0);
+
+function draw(p) {
+  // One slow sway per loop. sin and cos rise and fall smoothly and end where
+  // they began, so the last frame flows into the first with no jump.
+  const s = Math.sin(p * 2 * Math.PI), c = Math.cos(p * 2 * Math.PI);
+  pose.rotation.set(0.42 + 0.05 * c, -0.55 + 0.22 * s, -0.14);
+  renderer.render(scene, camera);
+}
+function tick(now) {
+  draw(FROZEN ?? (now % LOOP_MS) / LOOP_MS);
+  if (FROZEN === null) requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script></body></html>
