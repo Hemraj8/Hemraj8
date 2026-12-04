@@ -2,13 +2,13 @@
 <!-- The product banner: text on the left, the Pico_LRS V2.0 board in 3D on the
      right. This page is not shown on GitHub (GitHub can't run 3D). It is the
      "film set": banner/build_product.sh opens it once per frame, photographs
-     it, and joins the photos into product-banner.gif.
+     it, and joins the photos into product-banner.webp.
      Open it normally to watch it live; add ?frame=N&of=M to freeze one moment. -->
 <html><head><meta charset="utf-8"><title>Pico_LRS V2.0 banner</title>
 <style>
- body{margin:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI','Helvetica Neue',Arial,sans-serif}
+ body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI','Helvetica Neue',Arial,sans-serif}
  /* same black, dot grid and proportions as the profile card above it */
- .product{width:980px;height:300px;position:relative;overflow:hidden;background:#000;
+ .product{width:980px;height:300px;position:relative;overflow:hidden;border-radius:15px;background:#000;
    background-image:radial-gradient(rgba(255,255,255,.10) .8px,transparent 1.1px);background-size:16px 16px;background-position:8px 8px}
  .copy{position:absolute;left:56px;top:0;height:100%;display:flex;flex-direction:column;justify-content:center;z-index:2}
  .kicker{font-size:13px;font-weight:600;letter-spacing:3px;color:#B08D57}
@@ -39,8 +39,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const q = new URLSearchParams(location.search);
 // Frozen mode: p (how far through the loop, 0..1) comes from the address bar,
 // so the build script gets exactly the frame it asked for, every time.
-const FROZEN = q.has("frame") ? Number(q.get("frame")) / Number(q.get("of") || 72) : null;
-const LOOP_MS = 6000;                 // live preview: one sway every 6 seconds
+const FROZEN = q.has("frame") ? Number(q.get("frame")) / Number(q.get("of") || 115) : null;
+const LOOP_MS = 115 / 12 * 1000;      // one sway every 9.6 seconds, the same length as the logo animation above
 const W = 560, H = 300;
 
 // The model file is compressed with "meshopt"; the loader needs its decoder.

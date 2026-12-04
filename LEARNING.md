@@ -308,15 +308,16 @@ about the company."
 
 **What we added**
 - The name on the card no longer dims or moves. It is one fixed layer; only the gold glint passes over it.
-- A second GIF under the card, `product-banner.gif`: text on the left, the green Pico_LRS V2.0 board swaying slowly in 3D on the right.
-- `banner/product/index.html` (the page that draws the board) and `banner/build_product.sh` (the script that photographs it into a GIF).
+- A second animation under the card, `product-banner.webp`: text on the left, the green Pico_LRS V2.0 board swaying slowly in 3D on the right.
+- `banner/product/index.html` (the page that draws the board) and `banner/build_product.sh` (the script that photographs it into an animated WebP).
 
 **Tools and concepts**
 - three.js: a JavaScript library that draws 3D in a browser. It loads the board's model file and lights it.
 - GLB: one file holding a 3D model (shape, colours, materials). Ours is borrowed from the TEDH website folder, not stored in this repo.
-- Frame capture: GitHub cannot run 3D, so the script opens the page 72 times, each time frozen at one moment (`?frame=N&of=72`), and takes a photo.
+- Frame capture: GitHub cannot run 3D, so the script opens the page 115 times, each time frozen at one moment (`?frame=N&of=115`), and takes a photo. 115 frames at 12 a second is one 9.6 second sway.
 - Local web server: a small program that hands files to a browser. Needed because a browser refuses to load a 3D model straight from a file path.
-- Loopable motion: the sway uses sine and cosine, which end where they start, so the GIF repeats with no jump.
+- Loopable motion: the sway uses sine and cosine, which end where they start, so the animation repeats with no jump.
+- WebP instead of GIF: a GIF holds only 256 colours and cannot do smooth see-through corners. The first GIF version came out with coarse dots, a soft board and square corners. WebP keeps full colour and rounded corners. `img2webp` (from Google's free webp tools) joins the photos.
 
 **The "why" to say out loud**
-"The board got its own banner because every attempt to put it on the name card made the card crowded; and it is a GIF of a real 3D render because a README can show pictures but cannot run 3D."
+"The board got its own banner because every attempt to put it on the name card made the card crowded; and it is a recorded animation of a real 3D render because a README can show pictures but cannot run 3D."
